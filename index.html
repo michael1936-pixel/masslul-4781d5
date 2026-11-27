@@ -1,0 +1,341 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>מסלול חוזים חתומים</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Layout: sticky control strip, then a map + day-by-day route sheets, like a driver's run sheet. */
+:root{
+  --bg:#f3f5f2; --panel:#ffffff; --fg:#17211b; --muted:#5d6b62; --line:#d9e0da;
+  --sign:#0b6b46; --sign-fg:#ffffff; --mark:#f2c230; --soft:#e6efe9;
+  --ok:#1d7a3e; --ok-bg:#e3f3e8; --wait:#9a6500; --wait-bg:#fbf0d6; --chk:#8a3b2c; --chk-bg:#f8e5e0;
+  --f-display:"Rubik","Assistant",system-ui,sans-serif; --f-body:"Assistant",system-ui,"Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111814; --panel:#18211c; --fg:#e7eee9; --muted:#9aaaa0; --line:#2b3730;
+  --sign:#2f9a6c; --sign-fg:#06130c; --mark:#e9bb2b; --soft:#1f2c25;
+  --ok:#7fd39a; --ok-bg:#183323; --wait:#f0c062; --wait-bg:#3a2d10; --chk:#f0a08f; --chk-bg:#3d201a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111814; --panel:#18211c; --fg:#e7eee9; --muted:#9aaaa0; --line:#2b3730;
+  --sign:#2f9a6c; --sign-fg:#06130c; --mark:#e9bb2b; --soft:#1f2c25;
+  --ok:#7fd39a; --ok-bg:#183323; --wait:#f0c062; --wait-bg:#3a2d10; --chk:#f0a08f; --chk-bg:#3d201a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:grid;gap:20px}
+header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-weight:700;font-size:1.75rem;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0}
+.signplate{background:var(--sign);color:var(--sign-fg);border-radius:6px;padding:6px 12px;font-family:var(--f-display);font-weight:500;border:2px solid var(--sign-fg);outline:2px solid var(--sign);font-variant-numeric:tabular-nums}
+.controls{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end}
+.field{display:grid;gap:4px;min-width:0}
+.field label,.lbl{font-size:.78rem;color:var(--muted);letter-spacing:.02em;font-weight:600}
+select,input[type=text]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+input[type=text]{width:min(260px,100%)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:4px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sign);color:var(--sign-fg);border-color:var(--sign)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.summary{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.summary b{color:var(--fg)}
+.mapbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.mapbox svg{width:260px;max-width:100%;height:auto;display:block;flex:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 12px;font-size:.88rem;align-content:start;flex:1 1 280px;min-width:0}
+.legend .lbl{grid-column:1/-1}
+.progress{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;grid-column:1/-1;margin-bottom:6px}
+.progress i{display:block;height:100%;background:var(--sign)}
+.stop.is-done .sname,.stop.is-done .addr{text-decoration:line-through;text-decoration-color:var(--muted)}
+.stop.is-done{background:color-mix(in srgb,var(--ok-bg) 55%,transparent)}
+.stop.is-done .num{background:var(--ok);color:var(--panel)}
+.visit{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.vbtn{font:inherit;font-size:.8rem;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:3px 9px;cursor:pointer}
+.vbtn[aria-pressed="true"].done{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.vbtn[aria-pressed="true"].away{background:var(--chk);border-color:var(--chk);color:var(--panel)}
+.vbtn[aria-pressed="true"].again{background:var(--wait);border-color:var(--wait);color:var(--panel)}
+.notebox{width:100%;margin-top:6px;font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical;min-height:2.2em}
+.notesaved{font-size:.75rem;color:var(--muted)}
+.syncnote{font-size:.85rem;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.legend .row{display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:6px;padding:3px 6px}
+.legend .row:hover{background:var(--soft)}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.days{display:grid;gap:16px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dayhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dayhead h2{font-family:var(--f-display);font-weight:500;font-size:1.15rem;margin:0;display:flex;align-items:center;gap:10px}
+.daytag{color:#fff;border-radius:5px;padding:1px 9px;font-size:.95rem;font-variant-numeric:tabular-nums}
+.meta{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:700;font-size:.9rem;text-decoration:none;border-radius:6px;padding:7px 13px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--sign);color:var(--sign-fg)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+ol.stops{list-style:none;margin:0;padding:0}
+.stop{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:start}
+.stop:last-child{border-bottom:0}
+.num{width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:.9rem}
+.sname{font-weight:700}
+.addr{color:var(--fg)}
+.small{color:var(--muted);font-size:.85rem}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-inline-start:6px;vertical-align:1px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.wait{background:var(--wait-bg);color:var(--wait)} .pill.chk{background:var(--chk-bg);color:var(--chk)} .pill.none{background:var(--soft);color:var(--muted)}
+.side{display:flex;flex-direction:column;gap:6px;align-items:end}
+.lnk{font-size:.85rem;font-weight:700;color:var(--sign);text-decoration:none;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.skip{font:inherit;font-size:.78rem;color:var(--muted);background:none;border:0;cursor:pointer;padding:0;text-decoration:underline}
+.excluded{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:12px 14px}
+.excluded summary{cursor:pointer;font-weight:700}
+.excluded ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.note{color:var(--muted);font-size:.85rem;max-width:70ch}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-weight:600}
+@media (max-width:700px){.mapbox{grid-template-columns:1fr}.stop{grid-template-columns:30px minmax(0,1fr)}.side{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap" dir="rtl">
+  <header class="top">
+    <div>
+      <h1>מסלול ביקורים — חוזים חתומים</h1>
+      <p class="sub">מתוך "טבלת חוזים חתומים עדכנית", ממוין לפי קרבה גאוגרפית ומחולק לימי נסיעה</p>
+    </div>
+    <div class="signplate" id="plate"></div>
+  </header>
+
+  <section class="controls" aria-label="הגדרות מסלול">
+    <div class="field">
+      <label for="home">נקודת יציאה וחזרה (לא חובה)</label>
+      <input type="text" id="home" placeholder="למשל: רבי עקיבא 1, בני ברק">
+    </div>
+    <div class="field">
+      <label for="startCity">אזור התחלה</label>
+      <select id="startCity"></select>
+    </div>
+    <div class="field">
+      <label for="perDay">עצירות ביום</label>
+      <select id="perDay"></select>
+    </div>
+    <div class="field">
+      <span class="lbl">סטטוס חוזה</span>
+      <div class="chips" id="statusChips"></div>
+    </div>
+    <div class="field">
+      <span class="lbl">ביקורים</span>
+      <div class="chips"><button class="chip" id="hideDone" aria-pressed="false">הסתר שבוצעו</button></div>
+    </div>
+  </section>
+
+  <div class="summary" id="summary"></div>
+  <div class="syncnote" id="syncnote">טוען סימונים…</div>
+
+  <section class="mapbox" aria-label="מפת המסלול">
+    <svg id="map" viewBox="0 0 400 520" role="img" aria-label="פריסת העצירות ושרטוט המסלול"></svg>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <div class="days" id="days"></div>
+
+  <details class="excluded" id="excluded" hidden><summary></summary><ul></ul></details>
+
+  <p class="note">הסדר מחושב לפי מיקום העיר של כל בית כנסת; Google Maps מחשב את הדרך המדויקת בין הכתובות. כל יום פותח קישור אחד עם כל העצירות שלו (עד 9 עצירות בקישור, מגבלה של Google Maps). ק"מ ושעות הם הערכה גסה.</p>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const STOPS = [{"name": "בית תפילה", "type": "בית כנסת", "street": "שבט אשר 4", "city": "אחיסמך", "q": "שבט אשר 4, אחיסמך", "ppl": 150, "gabbai": "ברסלויער שכנא", "status": "מאושר", "phone": "058-7673456", "note": "", "lat": 31.937, "lng": 34.917}, {"name": "חזון עובדיה", "type": "בית כנסת", "street": "בעל הסולם 1", "city": "בית שמש", "q": "בעל הסולם 1, בית שמש", "ppl": 240, "gabbai": "אברהם חיים דוד", "status": "ללא סטטוס", "phone": "054-8423384", "note": "", "lat": 31.747, "lng": 34.988}, {"name": "בית המדרש המרכזי לאברכים", "type": "בית מדרש", "street": "מיכשוילי 23 רובע ו'", "city": "אשדוד", "q": "מיכשוילי 23 רובע ו', אשדוד", "ppl": 500, "gabbai": "אפרים אגמי", "status": "מאושר", "phone": "052-7602500", "note": "", "lat": 31.804, "lng": 34.655}, {"name": "תפארת ישראל", "type": "בית כנסת", "street": "בית ווסק", "city": "אשקלון", "q": "בית ווסק, אשקלון", "ppl": 120, "gabbai": "מאיר בוכובזה", "status": "מאושר", "phone": "054-3088830", "note": "", "lat": 31.668, "lng": 34.574}, {"name": "זוהר הרקיע", "type": "בית כנסת", "street": "הרב יצחק נסיס", "city": "אשקלון", "q": "הרב יצחק נסיס, אשקלון", "ppl": 120, "gabbai": "עופר חורב", "status": "מאושר", "phone": "052-3711595", "note": "", "lat": 31.668, "lng": 34.574}, {"name": "הרשב\"י", "type": "בית כנסת", "street": "משק 1", "city": "אשתאול", "q": "משק 1, אשתאול", "ppl": 350, "gabbai": "שי ישראל", "status": "מאושר", "phone": "050-7204757", "note": "", "lat": 31.776, "lng": 35.004}, {"name": "מרכז תורני", "type": "בית כנסת", "street": "שא נס 16", "city": "באר יעקב", "q": "שא נס 16, באר יעקב", "ppl": 150, "gabbai": "בוסקילה אברהם", "status": "מאושר", "phone": "050-3113666", "note": "", "lat": 31.942, "lng": 34.835}, {"name": "בית אברהם", "type": "בית כנסת", "street": "בזל 52", "city": "באר שבע", "q": "בזל 52, באר שבע", "ppl": 300, "gabbai": "קארדי איתןן", "status": "מאושר", "phone": "052-8322020", "note": "", "lat": 31.252, "lng": 34.791}, {"name": "בית יוסף שרונה", "type": "בית כנסת", "street": "המשאלות 34", "city": "כפר יונה", "q": "המשאלות 34, כפר יונה", "ppl": 150, "gabbai": "אוראל גולן", "status": "מאושר", "phone": "052-5898889", "note": "", "lat": 32.316, "lng": 34.936}, {"name": "ישיבת אקרמן", "type": "ישיבה", "street": "צמח צדק", "city": "ביתר עילית", "q": "צמח צדק, ביתר עילית", "ppl": 110, "gabbai": "אבי סופר", "status": "מאושר", "phone": "052-7680420", "note": "", "lat": 31.697, "lng": 35.115}, {"name": "היכל שמריהו", "type": "בית כנסת", "street": "כנסת יחזקאל 25", "city": "ביתר עילית", "q": "כנסת יחזקאל 25, ביתר עילית", "ppl": 100, "gabbai": "כהנוביץ פנחס", "status": "מאושר", "phone": "052-7677205", "note": "", "lat": 31.697, "lng": 35.115}, {"name": "מנין אברכים", "type": "בית כנסת", "street": "פתאיה 2", "city": "בני ברק", "q": "פתאיה 2, בני ברק", "ppl": 150, "gabbai": "כהן יצחק", "status": "מאושר", "phone": "054-8400761", "note": "", "lat": 32.084, "lng": 34.834}, {"name": "בית רפאל", "type": "בית כנסת", "street": "בעל התניא 10", "city": "בני ברק", "q": "בעל התניא 10, בני ברק", "ppl": 145, "gabbai": "פנחסי שלמה", "status": "מאושר", "phone": "050-4160028", "note": "", "lat": 32.084, "lng": 34.834}, {"name": "רשב\"י", "type": "בית כנסת", "street": "השלושה 8", "city": "בת ים", "q": "השלושה 8, בת ים", "ppl": 120, "gabbai": "רחימי שמעון", "status": "מאושר", "phone": "052-5731122", "note": "", "lat": 32.017, "lng": 34.75}, {"name": "בית חב\"ד המרכזי", "type": "", "street": "יהודה הלוי 41", "city": "ראש העין", "q": "יהודה הלוי 41, ראש העין", "ppl": 80, "gabbai": "עקביא אביגד", "status": "מאושר", "phone": "054-7770590", "note": "", "lat": 32.096, "lng": 34.957}, {"name": "בית כנסת יביע אומר", "type": "בית כנסת", "street": "הזית 22", "city": "הר גילה", "q": "הזית 22, הר גילה", "ppl": 100, "gabbai": "רון מעודד", "status": "מאושר", "phone": "054-4587776", "note": "", "lat": 31.727, "lng": 35.177}, {"name": "עקדת יצחק", "type": "בית כנסת", "street": "קדושי דמשק 10", "city": "חיפה", "q": "קדושי דמשק 10, חיפה", "ppl": 100, "gabbai": "וקנין אדם", "status": "מאושר", "phone": "050-6692133", "note": "", "lat": 32.794, "lng": 34.99}, {"name": "אור ישראל", "type": "בית כנסת", "street": "התחדשות 8", "city": "חריש", "q": "התחדשות 8, חריש", "ppl": 100, "gabbai": "יהודה נקטלוב", "status": "מאושר", "phone": "055-6884918", "note": "", "lat": 32.461, "lng": 35.044}, {"name": "איגוד קהילות בני תורה", "type": "בית כנסת", "street": "קרל נטר 1", "city": "ירושלים", "q": "קרל נטר 1, ירושלים", "ppl": 100, "gabbai": "פולק יחיאל", "status": "מאושר", "phone": "053-3183221", "note": "", "lat": 31.778, "lng": 35.215}, {"name": "בית תפילה", "type": "בית כנסת", "street": "צוקרמן ברוך 2", "city": "ירושלים", "q": "צוקרמן ברוך 2, ירושלים", "ppl": 85, "gabbai": "אנגלדר חיים", "status": "מאושר", "phone": "052-7636272", "note": "", "lat": 31.778, "lng": 35.215}, {"name": "מענדלס שול", "type": "בית כנסת", "street": "רבי לוי יצחק 37", "city": "כפר חב\"ד", "q": "רבי לוי יצחק 37, כפר חב\"ד", "ppl": 120, "gabbai": "שימי סגל", "status": "מאושר", "phone": "054-9770770", "note": "", "lat": 31.988, "lng": 34.853}, {"name": "חב\"ד", "type": "בית כנסת", "street": "זבולון 17", "city": "מגדל העמק", "q": "זבולון 17, מגדל העמק", "ppl": 300, "gabbai": "יואל בורגן", "status": "מאושר", "phone": "054-8157704", "note": "", "lat": 32.676, "lng": 35.24}, {"name": "תפארת למשה", "type": "בית כנסת", "street": "בן אליעזר 40", "city": "נתניה", "q": "בן אליעזר 40, נתניה", "ppl": 120, "gabbai": "גבאי חנניה", "status": "מאושר", "phone": "054-8444477", "note": "", "lat": 32.321, "lng": 34.853}, {"name": "משכן מוהר\"ן ברסלב", "type": "בית כנסת", "street": "דפנה 8", "city": "עפולה", "q": "דפנה 8, עפולה", "ppl": 100, "gabbai": "אברהם לוז׳נסקי", "status": "מאושר", "phone": "058-3988752", "note": "", "lat": 32.607, "lng": 35.289}, {"name": "אור ישראל", "type": "בית כנסת", "street": "רמב\"ם", "city": "פרדס חנה", "q": "רמב\"ם, פרדס חנה-כרכור", "ppl": 100, "gabbai": "גדסי אהרון", "status": "מאושר", "phone": "052-3885572", "note": "", "lat": 32.475, "lng": 34.968}, {"name": "הדר מנחם - חב\"ד", "type": "בית כנסת", "street": "מנחם בגין 50", "city": "פתח תקווה", "q": "מנחם בגין 50, פתח תקווה", "ppl": 110, "gabbai": "אליעזר ויספיש", "status": "מאושר", "phone": "054-7770844", "note": "", "lat": 32.087, "lng": 34.887}, {"name": "אוהל רענן יצחק", "type": "בית כנסת", "street": "הרצוג 9", "city": "קדימה", "q": "הרצוג 9, קדימה", "ppl": 100, "gabbai": "רונן ארוניאן", "status": "מאושר", "phone": "052-2514749", "note": "", "lat": 32.278, "lng": 34.912}, {"name": "המרכזי", "type": "בית כנסת", "street": "רוטשליד 30", "city": "קיסריה", "q": "רוטשליד 30, קיסריה", "ppl": 150, "gabbai": "רפי דהן", "status": "מאושר", "phone": "054-3009955", "note": "", "lat": 32.5, "lng": 34.905}, {"name": "כרם משה ודוד", "type": "בית כנסת", "street": "זלדה שניאורסון", "city": "קרית גת", "q": "זלדה שניאורסון, קרית גת", "ppl": 70, "gabbai": "אבוקסיס נתנאל", "status": "מאושר", "phone": "055-9252057", "note": "", "lat": 31.61, "lng": 34.764}, {"name": "נר אברהם", "type": "בית כנסת", "street": "דור 4", "city": "קרית גת", "q": "דור 4, קרית גת", "ppl": 30, "gabbai": "נחום לבקוביץ", "status": "מאושר", "phone": "053-3100540", "note": "", "lat": 31.61, "lng": 34.764}, {"name": "שערי רחמים", "type": "בית כנסת", "street": "הרב עובדיה יוסף", "city": "קרית מלאכי", "q": "הרב עובדיה יוסף, קרית מלאכי", "ppl": 180, "gabbai": "מאיר יחזקאל", "status": "מאושר", "phone": "053-3504728", "note": "", "lat": 31.73, "lng": 34.745}, {"name": "נווה שמואל", "type": "בית כנסת", "street": "קפלן 24", "city": "ראשון לציון", "q": "קפלן 24, ראשון לציון", "ppl": 105, "gabbai": "שני אבי", "status": "מאושר", "phone": "052-3366434", "note": "", "lat": 31.964, "lng": 34.804}, {"name": "עטרת מרדכי אליהו", "type": "בית כנסת", "street": "הצבעוני 2", "city": "רחובות", "q": "הצבעוני 2, רחובות", "ppl": 120, "gabbai": "הרב עדן כהן", "status": "מאושר", "phone": "054-8592116", "note": "", "lat": 31.894, "lng": 34.809}, {"name": "נוסח אשכנז ההלכה", "type": "בית כנסת", "street": "ההלכה 9", "city": "רמת גן", "q": "ההלכה 9, רמת גן", "ppl": 100, "gabbai": "רנד משה", "status": "מאושר", "phone": "054-6319714", "note": "", "lat": 32.068, "lng": 34.824}, {"name": "בית כנסת הגדול", "type": "בית כנסת", "street": "רבנו תם 4", "city": "רמת השרון", "q": "רבנו תם 4, רמת השרון", "ppl": 100, "gabbai": "משה גולדשמידט", "status": "מאושר", "phone": "054-8481302", "note": "", "lat": 32.146, "lng": 34.84}, {"name": "נווה זמר", "type": "בית כנסת", "street": "משה וילנסקי 48", "city": "רעננה", "q": "משה וילנסקי 48, רעננה", "ppl": 100, "gabbai": "כהן שלומי", "status": "מאושר", "phone": "054-3452177", "note": "", "lat": 32.184, "lng": 34.871}, {"name": "היכל דוד", "type": "בית כנסת", "street": "זלמן שזר 42", "city": "תל אביב", "q": "זלמן שזר 42, תל אביב", "ppl": 150, "gabbai": "יוסף ברוכים", "status": "מאושר", "phone": "052-7175543", "note": "", "lat": 32.085, "lng": 34.781}, {"name": "המרכזי בקשי", "type": "בית כנסת", "street": "מאיר בר 6", "city": "תל אביב", "q": "מאיר בר 6, תל אביב", "ppl": 80, "gabbai": "בקשי שחר", "status": "מאושר", "phone": "052-6701010", "note": "", "lat": 32.085, "lng": 34.781}, {"name": "חזון מיכאל", "type": "בית כנסת", "street": "אהבת ישראל 11", "city": "תל ציון", "q": "אהבת ישראל 11, כוכב יעקב", "ppl": 160, "gabbai": "גור יצחק", "status": "מאושר", "phone": "058-4116133", "note": "", "lat": 31.903, "lng": 35.248}, {"name": "בית יוסף", "type": "בית כנסת", "street": "בית יוסף 1", "city": "תפרח", "q": "בית יוסף 1, תפרח", "ppl": 200, "gabbai": "גלעד שמעון", "status": "מאושר", "phone": "053-3131790", "note": "", "lat": 31.32, "lng": 34.668}, {"name": "תורת משה מציון / דרכי יושר", "type": "בית כנסת", "street": "החוזה מלובלין 27", "city": "ביתר עילית", "q": "החוזה מלובלין 27, ביתר עילית", "ppl": 150, "gabbai": "וענונו יצחק", "status": "ללא סטטוס", "phone": "052-7165899", "note": "", "lat": 31.697, "lng": 35.115}, {"name": "יפה נוף", "type": "", "street": "נעמי שמר 1", "city": "כפר יונה", "q": "נעמי שמר 1, כפר יונה", "ppl": null, "gabbai": "חיים נעמן", "status": "ללא סטטוס", "phone": "052-5444442", "note": "", "lat": 32.316, "lng": 34.936}, {"name": "יד רמ\"א", "type": "בית כנסת", "street": "משעול יהונתן", "city": "נתיבות", "q": "משעול יהונתן, נתיבות", "ppl": 100, "gabbai": "פרץ ניסים", "status": "ללא סטטוס", "phone": "050-8478849", "note": "", "lat": 31.421, "lng": 34.588}, {"name": "אור התורה נופי בן שמן", "type": "בית כנסת", "street": "יער אודם 3", "city": "לוד", "q": "יער אודם 3, לוד", "ppl": 150, "gabbai": "משה הררי", "status": "מאושר", "phone": "053-4466063", "note": "", "lat": 31.951, "lng": 34.895}, {"name": "המרכזי ניסים ושלום", "type": "בית כנסת", "street": "בן זכאי 103", "city": "אלעד", "q": "בן זכאי 103, אלעד", "ppl": 100, "gabbai": "עזר שמעון", "status": "מאושר", "phone": "050-8429429", "note": "", "lat": 32.052, "lng": 34.951}, {"name": "צעירי חב\"ד", "type": "בית כנסת", "street": "התאנה 4", "city": "גבעת זאב", "q": "התאנה 4, גבעת זאב", "ppl": 120, "gabbai": "זאב ליפסקר", "status": "מאושר", "phone": "058-5644879", "note": "", "lat": 31.86, "lng": 35.168}, {"name": "אנשי מעשה", "type": "בית כנסת", "street": "יטקובסקי 34", "city": "פתח תקווה", "q": "יטקובסקי 34, פתח תקווה", "ppl": 120, "gabbai": "פריד נח", "status": "מאושר", "phone": "054-8059071", "note": "", "lat": 32.087, "lng": 34.887}, {"name": "ורעה אמונה", "type": "", "street": "רמב\"ם 3", "city": "כפר יונה", "q": "רמב\"ם 3, כפר יונה", "ppl": null, "gabbai": "שחר ברהום", "status": "ללא סטטוס", "phone": "052-8878361", "note": "", "lat": 32.316, "lng": 34.936}, {"name": "חיי אהרון", "type": "בית כנסת", "street": "חידא 20", "city": "בני ברק", "q": "חידא 20, בני ברק", "ppl": 150, "gabbai": "משה אוטמזגין", "status": "ללא סטטוס", "phone": "053-7145406", "note": "", "lat": 32.084, "lng": 34.834}, {"name": "בית שערים ירושלים", "type": "בית כנסת", "street": "פרי חדש 30", "city": "ירושלים", "q": "פרי חדש 30, ירושלים", "ppl": 100, "gabbai": "יצחק לוי לעווי", "status": "מאושר", "phone": "053-5638780", "note": "", "lat": 31.778, "lng": 35.215}, {"name": "באכת יצחק", "type": "בית כנסת", "street": "יש\"ק נהרדעא 2", "city": "בית שמש", "q": "יש\"ק נהרדעא 2, בית שמש", "ppl": 130, "gabbai": "שמואל ויצמן", "status": "מאושר", "phone": "052-7637112", "note": "", "lat": 31.747, "lng": 34.988}, {"name": "הרשבי", "type": "בית כנסת", "street": "ערבי נחל 17", "city": "בני עיש", "q": "ערבי נחל 17, בני עיש", "ppl": 160, "gabbai": "יוסי כהן", "status": "מאושר", "phone": "050-5663400", "note": "נשלחה תזכורת", "lat": 31.788, "lng": 34.76}, {"name": "זכור לאברהם", "type": "בית כנסת", "street": "היורה 20", "city": "דימונה", "q": "היורה 20, דימונה", "ppl": 75, "gabbai": "מאור מלכה", "status": "ממתין", "phone": "052-8989560", "note": "", "lat": 31.069, "lng": 35.033}, {"name": "היכל שלמה ויעקב (תהילת השם)", "type": "בית כנסת", "street": "דרך השלום 183", "city": "כרמיאל", "q": "דרך השלום 183, כרמיאל", "ppl": 120, "gabbai": "משה מלכה", "status": "מאושר", "phone": "054-4820903", "note": "נשלחה תזכורת", "lat": 32.919, "lng": 35.296}, {"name": "מסילת ישרים", "type": "בית כנסת", "street": "בית צורי אליהו 7", "city": "זכרון יעקב", "q": "בית צורי אליהו 7, זכרון יעקב", "ppl": 120, "gabbai": "ברלינגר אברהם ישעיהו", "status": "מאושר", "phone": "054-8501671", "note": "", "lat": 32.571, "lng": 34.952}, {"name": "הספרדי המרכזי רבי יוסף קארו", "type": "בית כנסת", "street": "יוסף קארו 3", "city": "אלעד", "q": "יוסף קארו 3, אלעד", "ppl": 80, "gabbai": "רחמים טל", "status": "ממתין", "phone": "050-8580708", "note": "", "lat": 32.052, "lng": 34.951}, {"name": "קהילת בני הישיבות", "type": "בית כנסת", "street": "אברהם שטרן 30", "city": "ירושלים", "q": "אברהם שטרן 30, ירושלים", "ppl": 100, "gabbai": "ניר אלקיים", "status": "ממתין", "phone": "052-7133910", "note": "", "lat": 31.778, "lng": 35.215}, {"name": "דושינסקא", "type": "שטיבלך", "street": "שמואל הנביא 52", "city": "ירושלים", "q": "שמואל הנביא 52, ירושלים", "ppl": 1000, "gabbai": "שנק מנחם", "status": "ממתין", "phone": "050-4130200", "note": "", "lat": 31.778, "lng": 35.215}, {"name": "בית ישראל", "type": "בית כנסת", "street": "שניאור זלמן 4", "city": "לוד", "q": "שניאור זלמן 4, לוד", "ppl": 60, "gabbai": "מאיר חזוט", "status": "ממתין", "phone": "054-7756319", "note": "", "lat": 31.951, "lng": 34.895}, {"name": "אליהו הנביא", "type": "בית כנסת", "street": "עוזיאל 42", "city": "בני ברק", "q": "עוזיאל 42, בני ברק", "ppl": 100, "gabbai": "כהן אמיר", "status": "ממתין", "phone": "050-5694694", "note": "", "lat": 32.084, "lng": 34.834}, {"name": "מכלוף הלוי יבנה", "type": "בית כנסת", "street": "הנשיאים 5", "city": "יבנה", "q": "הנשיאים 5, יבנה", "ppl": 80, "gabbai": "איתי גברא", "status": "ממתין", "phone": "052-6769776", "note": "", "lat": 31.877, "lng": 34.739}, {"name": "שערי רחמים", "type": "בית כנסת", "street": "הרב לוין 10", "city": "עפולה", "q": "הרב לוין 10, עפולה", "ppl": 60, "gabbai": "דואיב מרדכי", "status": "ממתין", "phone": "052-9585129", "note": "", "lat": 32.607, "lng": 35.289}, {"name": "בית מנחם", "type": "", "street": "", "city": "כפר חב\"ד", "q": "כפר חב\"ד", "ppl": null, "gabbai": "יוסי וינפלד", "status": "ללא סטטוס", "phone": "052-2603799", "note": "", "lat": 31.988, "lng": 34.853}, {"name": "אור יוסף קייקוב", "type": "בית כנסת", "street": "א.ס. לוי 41", "city": "רמלה", "q": "א.ס. לוי 41, רמלה", "ppl": 90, "gabbai": "אריאל ישובייב", "status": "לבדיקה", "phone": "054-6306485", "note": "", "lat": 31.929, "lng": 34.872}, {"name": "היכל אליהו", "type": "בית כנסת", "street": "הרצל 23", "city": "עפולה", "q": "הרצל 23, עפולה", "ppl": 90, "gabbai": "וקנין גולן", "status": "לבדיקה", "phone": "054-3941661", "note": "", "lat": 32.607, "lng": 35.289}, {"name": "רשב\"י אהל מיכאל", "type": "בית כנסת", "street": "חזון איש 4", "city": "באר יעקב", "q": "חזון איש 4, באר יעקב", "ppl": 350, "gabbai": "מרג'ין מאיר", "status": "לבדיקה", "phone": "050-4553090", "note": "", "lat": 31.942, "lng": 34.835}, {"name": "הליגמן", "type": "בית כנסת", "street": "רבי עקיבא 97", "city": "בני ברק", "q": "רבי עקיבא 97, בני ברק", "ppl": 150, "gabbai": "יוסף זרצקי", "status": "לבדיקה", "phone": "053-3104847", "note": "", "lat": 32.084, "lng": 34.834}, {"name": "אוהל אבנר", "type": "בית כנסת", "street": "דגניה 29", "city": "אור יהודה", "q": "דגניה 29, אור יהודה", "ppl": 80, "gabbai": "אפרים יונתנוב", "status": "לבדיקה", "phone": "050-7320456", "note": "", "lat": 32.029, "lng": 34.856}];
+const DAY_COLORS=["#0b6b46","#1f5fa8","#a8461f","#7a3fa0","#9a7b00","#0f7c86","#b0306a","#4d6b1d","#5a4a3a"];
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+STOPS.forEach((s,i)=>{s.id=i;let h=5381;for(const c of s.name+"|"+s.street+"|"+s.city)h=((h*33)^c.charCodeAt(0))>>>0;s.key="s"+h.toString(16)});
+// Visit results: shared through the artifact db when available, otherwise kept in this browser only.
+const VISIT={done:"בוצע",away:"לא נמצא / סגור",again:"לחזור שוב"};
+let visits={}; let dbRef=null; let canWrite=false; let pendingRender=false;
+function localVisits(){try{return JSON.parse(localStorage.getItem("visits")||"{}")}catch(e){return {}}}
+function saveLocal(){try{localStorage.setItem("visits",JSON.stringify(visits))}catch(e){}}
+function setSync(t){$("#syncnote").textContent=t}
+async function writeVisit(key,body){
+  visits[key]=body;
+  if(dbRef&&canWrite){
+    try{await dbRef.doc(key).set(body)}
+    catch(e){if(e&&e.code==="invalid_argument"){canWrite=false;setSync("אין לך הרשאה לשמור סימונים בדף הזה. הם נשמרים רק בדפדפן שלך.")}else{toast("השמירה נכשלה, נסה שוב")}saveLocal()}
+  }else saveLocal();
+}
+function safeRender(){if(document.activeElement&&document.activeElement.classList.contains("notebox")){pendingRender=true;return}render()}
+const STATUSES=["מאושר","ממתין","לבדיקה","ללא סטטוס"];
+const state={
+  home:store.get("home",""), start:store.get("start","auto"), perDay:store.get("perDay",8),
+  statuses:new Set(store.get("statuses",STATUSES)), skipped:new Set(store.get("skipped",[])), hideDone:store.get("hideDone",false)
+};
+function save(){store.set("home",state.home);store.set("start",state.start);store.set("perDay",state.perDay);store.set("statuses",[...state.statuses]);store.set("skipped",[...state.skipped]);store.set("hideDone",state.hideDone)}
+
+function km(a,b){const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lng-a.lng)*t;const h=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function pathLen(p){let d=0;for(let i=1;i<p.length;i++)d+=km(p[i-1],p[i]);return d}
+function nn(pts,first){const left=pts.filter(p=>p!==first),out=[first];while(left.length){const c=out[out.length-1];let bi=0,bd=1e9;left.forEach((p,i)=>{const d=km(c,p);if(d<bd){bd=d;bi=i}});out.push(left.splice(bi,1)[0])}return out}
+function twoOpt(p,fixFirst){let improved=true,guard=0;const s=fixFirst?1:0;
+  while(improved&&guard++<60){improved=false;
+    for(let i=s;i<p.length-1;i++)for(let k=i+1;k<p.length;k++){
+      const a=p[i-1],b=p[i],c=p[k],d=p[k+1];
+      const before=(a?km(a,b):0)+(d?km(c,d):0), after=(a?km(a,c):0)+(d?km(b,d):0);
+      if(after<before-1e-6){p.splice(i,k-i+1,...p.slice(i,k+1).reverse());improved=true}}}
+  return p}
+function order(pts){
+  if(!pts.length)return[];
+  if(state.start!=="auto"){
+    const sc=STOPS.find(s=>s.city===state.start), anchor={lat:sc.lat,lng:sc.lng,anchor:1};
+    return twoOpt(nn([anchor,...pts],anchor),true).slice(1);
+  }
+  let best=null,bl=1e9;const seen=new Set();
+  for(const p of pts){const key=p.city;if(seen.has(key))continue;seen.add(key);
+    const r=twoOpt(nn(pts,p),false),l=pathLen(r);if(l<bl){bl=l;best=r}}
+  return best;
+}
+const sameCityThenStreet=(r)=>{ // keep stops of the same city adjacent and sorted by street
+  return r;
+};
+
+function gUrl(day){
+  const enc=s=>encodeURIComponent(s);
+  const qs=day.map(s=>s.q);
+  let origin,dest,way;
+  if(state.home.trim()){origin=state.home.trim();dest=state.home.trim();way=qs}
+  else{origin=null;dest=qs[qs.length-1];way=qs.slice(0,-1)}
+  let u="https://www.google.com/maps/dir/?api=1&travelmode=driving";
+  if(origin)u+="&origin="+enc(origin);
+  u+="&destination="+enc(dest);
+  if(way.length)u+="&waypoints="+way.map(enc).join("%7C");
+  return u;
+}
+const wazeUrl=s=>"https://waze.com/ul?q="+encodeURIComponent(s.q)+"&navigate=yes";
+const gOne=s=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.q);
+const pillCls={"מאושר":"ok","ממתין":"wait","לבדיקה":"chk"};
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,1800)}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast("הועתק")}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("הועתק")}catch(_){toast("סמן והעתק ידנית")}ta.remove()}}
+
+function render(){
+  save();
+  pendingRender=false;
+  const isDone=s=>visits[s.key]&&visits[s.key].result==="done";
+  const active=STOPS.filter(s=>state.statuses.has(s.status)&&!state.skipped.has(s.id)&&!(state.hideDone&&isDone(s)));
+  const doneCount=STOPS.filter(isDone).length;
+  const route=order(active);
+  const days=[];for(let i=0;i<route.length;i+=state.perDay)days.push(route.slice(i,i+state.perDay));
+  const total=pathLen(route)*1.3;
+  $("#plate").textContent=`${route.length} עצירות · ${days.length} ימים`;
+  $("#summary").innerHTML=`<span>סה"כ בטבלה: <b>${STOPS.length}</b></span><span>במסלול: <b>${route.length}</b></span><span>בוצעו: <b>${doneCount} מתוך ${STOPS.length}</b></span><span>ערים: <b>${new Set(route.map(s=>s.city)).size}</b></span><span>מרחק משוער בין עצירות: <b>${Math.round(total)} ק"מ</b></span>`;
+
+  // days
+  $("#days").innerHTML=days.map((d,di)=>{
+    const col=DAY_COLORS[di%DAY_COLORS.length];
+    const cities=[...new Set(d.map(s=>s.city))];
+    const dist=Math.round(pathLen(d)*1.3);
+    const addrList=d.map((s,i)=>`${i+1}. ${s.name} — ${s.q}`).join("\n");
+    return `<article class="day" id="day-${di+1}">
+      <div class="dayhead">
+        <h2><span class="daytag" style="background:${col}">יום ${di+1}</span>${esc(cities.slice(0,4).join(" · "))}${cities.length>4?" ועוד":""}</h2>
+        <span class="meta">${d.length} עצירות · כ-${dist} ק"מ בין העצירות</span>
+        <div class="actions">
+          <a class="btn primary" href="${gUrl(d)}" target="_blank" rel="noopener">פתח מסלול ב-Google Maps</a>
+          <button class="btn ghost" data-copy="${esc(addrList)}">העתק כתובות</button>
+        </div>
+      </div>
+      <ol class="stops">${d.map((s,i)=>`
+        <li class="stop${isDone(s)?" is-done":""}">
+          <span class="num" style="box-shadow:inset 0 0 0 2px ${col}">${isDone(s)?"✓":i+1}</span>
+          <div style="min-width:0">
+            <div><span class="sname">${esc(s.name)}</span><span class="pill ${pillCls[s.status]||"none"}">${esc(s.status)}</span></div>
+            <div class="addr">${esc(s.street||"(אין רחוב בטבלה)")}, ${esc(s.city)}</div>
+            <div class="small">${esc(s.gabbai)}${s.phone?` · <span dir="ltr">${esc(s.phone)}</span>`:""}${s.ppl?` · ${s.ppl} מתפללים`:""}${s.note?` · ${esc(s.note)}`:""}</div>
+            <div class="visit">${Object.entries(VISIT).map(([k,t])=>`<button class="vbtn ${k}" data-visit="${k}" data-key="${s.key}" aria-pressed="${(visits[s.key]||{}).result===k}">${t}</button>`).join("")}
+              ${(visits[s.key]||{}).at?`<span class="notesaved">עודכן ${esc(new Date(visits[s.key].at).toLocaleDateString("he-IL",{day:"numeric",month:"numeric"}))}</span>`:""}</div>
+            <textarea class="notebox" id="note-${s.key}" data-key="${s.key}" rows="1" placeholder="הערה לביקור…">${esc((visits[s.key]||{}).note||"")}</textarea>
+          </div>
+          <div class="side">
+            <a class="lnk" href="${wazeUrl(s)}" target="_blank" rel="noopener">Waze</a>
+            <a class="lnk" href="${gOne(s)}" target="_blank" rel="noopener">במפה</a>
+            <button class="skip" data-skip="${s.id}">הוצא מהמסלול</button>
+          </div>
+        </li>`).join("")}</ol>
+    </article>`}).join("") || `<p class="note">אין עצירות שמתאימות לסינון. סמן לפחות סטטוס אחד.</p>`;
+
+  // excluded
+  const ex=$("#excluded"), skipped=STOPS.filter(s=>state.skipped.has(s.id));
+  ex.hidden=!skipped.length;
+  ex.querySelector("summary").textContent=`הוצאו מהמסלול (${skipped.length})`;
+  ex.querySelector("ul").innerHTML=skipped.map(s=>`<li>${esc(s.name)}, ${esc(s.city)} <button class="skip" data-unskip="${s.id}">החזר</button></li>`).join("");
+
+  drawMap(days,doneCount);
+}
+
+function drawMap(days,doneCount){
+  const svg=$("#map"),W=400,H=520,pad=26;
+  const la=[29.5,33.3],ln=[34.2,35.9];
+  // Projection fit to the points
+  const all=STOPS;const minLa=Math.min(...all.map(s=>s.lat))-.05,maxLa=Math.max(...all.map(s=>s.lat))+.05,minLn=Math.min(...all.map(s=>s.lng))-.08,maxLn=Math.max(...all.map(s=>s.lng))+.08;
+  const kx=(W-2*pad)/(maxLn-minLn),ky=(H-2*pad)/(maxLa-minLa),k=Math.min(kx,ky*1.18);
+  const X=g=>W/2+((g-(minLn+maxLn)/2)*k), Y=a=>H/2-((a-(minLa+maxLa)/2)*k/1.18);
+  let h=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--soft)" rx="8"/>`;
+  h+=`<text x="${W-12}" y="24" text-anchor="end" fill="var(--muted)" font-size="16" font-family="Assistant,sans-serif" direction="ltr">N ↑</text>`;
+  days.forEach((d,di)=>{const col=DAY_COLORS[di%DAY_COLORS.length];
+    if(d.length>1)h+=`<polyline fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".85" points="${d.map(s=>X(s.lng).toFixed(1)+","+Y(s.lat).toFixed(1)).join(" ")}"/>`;
+  });
+  const placed=new Set();
+  days.forEach((d,di)=>{const col=DAY_COLORS[di%DAY_COLORS.length];
+    d.forEach(s=>{h+=`<circle cx="${X(s.lng).toFixed(1)}" cy="${Y(s.lat).toFixed(1)}" r="4.5" fill="${col}" stroke="var(--panel)" stroke-width="1.5"><title>${esc(s.name)} — ${esc(s.city)}</title></circle>`;
+      if(!placed.has(s.city)){placed.add(s.city);}})});
+  // label a few anchor cities
+  ["חיפה","תל אביב","ירושלים","באר שבע","עפולה","אשקלון","נתניה","כרמיאל","דימונה"].forEach(c=>{const s=STOPS.find(x=>x.city===c);if(!s)return;
+    h+=`<text x="${(X(s.lng)+7).toFixed(1)}" y="${(Y(s.lat)+4).toFixed(1)}" fill="var(--fg)" font-size="11" font-family="Assistant,sans-serif" text-anchor="start" direction="rtl">${c}</text>`});
+  svg.innerHTML=h;
+  $("#legend").innerHTML=`<span class="lbl">התקדמות: ${doneCount} מתוך ${STOPS.length} בוצעו</span><div class="progress"><i style="width:${Math.round(100*doneCount/STOPS.length)}%"></i></div><span class="lbl">ימי נסיעה</span>`+days.map((d,di)=>`<a class="row" href="#day-${di+1}" style="color:inherit;text-decoration:none"><span class="sw" style="background:${DAY_COLORS[di%DAY_COLORS.length]}"></span>יום ${di+1} · ${d.length} עצירות</a>`).join("");
+}
+
+// controls
+(function init(){
+  const cities=[...new Set(STOPS.map(s=>s.city))].sort((a,b)=>a.localeCompare(b,"he"));
+  $("#startCity").innerHTML=`<option value="auto">אוטומטי (המסלול הקצר ביותר)</option>`+cities.map(c=>`<option>${c}</option>`).join("");
+  $("#startCity").value=cities.includes(state.start)?state.start:"auto";
+  $("#perDay").innerHTML=[4,5,6,7,8,9].map(n=>`<option value="${n}">${n}</option>`).join("");
+  $("#perDay").value=String(Math.min(9,state.perDay));
+  $("#home").value=state.home;
+  const counts={};STOPS.forEach(s=>counts[s.status]=(counts[s.status]||0)+1);
+  $("#statusChips").innerHTML=STATUSES.filter(s=>counts[s]).map(s=>`<button class="chip" data-st="${s}" aria-pressed="${state.statuses.has(s)}">${s} · ${counts[s]}</button>`).join("");
+  $("#startCity").onchange=e=>{state.start=e.target.value;render()};
+  $("#perDay").onchange=e=>{state.perDay=+e.target.value;render()};
+  let t;$("#home").oninput=e=>{clearTimeout(t);t=setTimeout(()=>{state.home=e.target.value;render()},400)};
+  $("#statusChips").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;const s=b.dataset.st;state.statuses.has(s)?state.statuses.delete(s):state.statuses.add(s);b.setAttribute("aria-pressed",state.statuses.has(s));render()};
+  document.addEventListener("click",e=>{
+    const c=e.target.closest("[data-copy]");if(c){copy(c.dataset.copy);return}
+    const k=e.target.closest("[data-skip]");if(k){state.skipped.add(+k.dataset.skip);render();return}
+    const u=e.target.closest("[data-unskip]");if(u){state.skipped.delete(+u.dataset.unskip);render();return}
+    const v=e.target.closest("[data-visit]");if(v){
+      const key=v.dataset.key,cur=visits[key]||{};
+      const result=cur.result===v.dataset.visit?"":v.dataset.visit;
+      const ta=document.getElementById("note-"+key);
+      writeVisit(key,{result,note:ta?ta.value:(cur.note||""),at:new Date().toISOString()});render();
+    }
+  });
+  $("#hideDone").setAttribute("aria-pressed",state.hideDone);
+  $("#hideDone").onclick=e=>{state.hideDone=!state.hideDone;e.currentTarget.setAttribute("aria-pressed",state.hideDone);render()};
+  const noteTimers={};
+  function commitNote(ta){const key=ta.dataset.key,cur=visits[key]||{};if((cur.note||"")===ta.value)return;
+    writeVisit(key,{result:cur.result||"",note:ta.value,at:new Date().toISOString()})}
+  document.addEventListener("input",e=>{const ta=e.target.closest(".notebox");if(!ta)return;clearTimeout(noteTimers[ta.dataset.key]);noteTimers[ta.dataset.key]=setTimeout(()=>commitNote(ta),1200)});
+  document.addEventListener("focusout",e=>{const ta=e.target.closest&&e.target.closest(".notebox");if(!ta)return;clearTimeout(noteTimers[ta.dataset.key]);commitNote(ta);if(pendingRender)setTimeout(()=>{if(!document.activeElement||!document.activeElement.classList.contains("notebox"))render()},0)});
+
+  visits=localVisits();
+  render();
+  setSync("הסימונים וההערות נשמרים במכשיר הזה בלבד.");
+  (async()=>{
+    const db=window.claude&&window.claude.use?await window.claude.use("db"):null;
+    if(!db)return;
+    dbRef=db.collection("visits");canWrite=true;
+    const u=window.claude.use?await window.claude.use("user"):null;
+    if(u){try{const c=await u.can("data.write");if(c===false)canWrite=false}catch(e){}}
+    setSync(canWrite?"מתחבר…":"אפשר לראות את הסימונים, אבל אין לך הרשאה לשנות אותם.");
+    const timer=setTimeout(()=>setSync("לא הצלחתי לטעון את הסימונים השמורים. מה שמוצג אולי לא מעודכן."),10000);
+    dbRef.onSnapshot(snap=>{
+      const next={};snap.docs.forEach(d=>{if(d.exists)next[d.id]=d.data()});visits=next;
+      if(!snap.metadata.fromCache){clearTimeout(timer);setSync(canWrite?"הסימונים וההערות נשמרים לכל מי שפותח את הדף.":"אפשר לראות את הסימונים, אבל אין לך הרשאה לשנות אותם.")}
+      safeRender();
+    },err=>{clearTimeout(timer);setSync("הסימונים לא זמינים כרגע. מה שתסמן יישמר רק בדפדפן הזה.");dbRef=null;visits=localVisits();safeRender()});
+  })();
+})();
+</script>
+</body></html>
